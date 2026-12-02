@@ -1,0 +1,35 @@
+---
+Checks: >-
+  -*,
+  clang-analyzer-core.*,
+  bugprone-dangling-handle,
+  bugprone-sizeof-expression,
+  bugprone-suspicious-semicolon,
+  bugprone-use-after-move,
+  modernize-use-override,
+  readability-identifier-naming
+WarningsAsErrors: ''
+HeaderFilterRegex: '(^|/)(engine/(include|source|tests|settings|tools|examples/source)|installer/(client|engine/sdk/templates)|meowprojects/[^/]+/(game|creator))/'
+SystemHeaders: false
+FormatStyle: file
+CheckOptions:
+  # Use project naming rules while traversing headers with vendored configs.
+  readability-identifier-naming.GetConfigPerFile: false
+  readability-identifier-naming.NamespaceCase: CamelCase
+  readability-identifier-naming.ClassCase: CamelCase
+  readability-identifier-naming.StructCase: CamelCase
+  readability-identifier-naming.EnumCase: CamelCase
+  readability-identifier-naming.EnumConstantCase: UPPER_CASE
+  readability-identifier-naming.MacroDefinitionCase: UPPER_CASE
+  readability-identifier-naming.TypedefCase: CamelCase
+  readability-identifier-naming.TypeAliasCase: CamelCase
+  readability-identifier-naming.FunctionCase: CamelCase
+  readability-identifier-naming.FunctionIgnoredRegexp: '^main$'
+  readability-identifier-naming.MethodCase: CamelCase
+  readability-identifier-naming.MemberCase: CamelCase
+  readability-identifier-naming.GlobalVariableCase: CamelCase
+  readability-identifier-naming.GlobalVariableIgnoredRegexp: '^environ$'
+  readability-identifier-naming.LocalVariableCase: camelBack
+  readability-identifier-naming.ParameterCase: CamelCase
+  readability-identifier-naming.ParameterPrefix: p
+...
