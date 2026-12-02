@@ -31,5 +31,5 @@ CheckOptions:
   readability-identifier-naming.GlobalVariableIgnoredRegexp: '^environ$'
   readability-identifier-naming.LocalVariableCase: camelBack
   readability-identifier-naming.ParameterCase: CamelCase
-  readability-identifier-naming.ParameterPrefix: p
+  readability-identifier-naming.ParameterPrefix: in
 ...

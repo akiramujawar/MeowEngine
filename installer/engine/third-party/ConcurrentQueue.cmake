@@ -1,27 +1,19 @@
-#include_directories(${THIRD_PARTY_DIR}/concurrentqueue)
+#include_directories(${third_party_dir}/concurrentqueue)
 
 #target_include_directories(
 #    MeowEngine
 #    PUBLIC
-#    ${THIRD_PARTY_DIR}/concurrentqueue
+#    ${third_party_dir}/concurrentqueue
 #)
 
 add_library(ConcurrentQueue INTERFACE)
 
-target_include_directories(
-    ConcurrentQueue
-    INTERFACE
-    ${THIRD_PARTY_DIR}/concurrentqueue
-)
+target_include_directories(ConcurrentQueue INTERFACE ${third_party_dir}/concurrentqueue)
 
 #target_include_directories(
 #    MeowEngine
 #    PUBLIC
-#    ${THIRD_PARTY_DIR}/concurrentqueue
+#    ${third_party_dir}/concurrentqueue
 #)
 
-target_link_libraries(
-    MeowEngine
-    PUBLIC
-    ConcurrentQueue
-)
+target_link_libraries(MeowEngine PUBLIC ConcurrentQueue)

@@ -1,0 +1,112 @@
+#!/usr/bin/env python3
+"""Build a project and publish a self-contained native runtime directory."""
+
+import argparse
+import fcntl
+from pathlib import Path
+import shutil
+import subprocess
+import tempfile
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument(
+        "project", type=Path, help="Project directory containing CMakeLists.txt and Sandbox.yml"
+    )
+    parser.add_argument(
+        "--sdk",
+        type=Path,
+        default=Path(__file__).resolve().parents[1],
+        help="Installed native MeowEngine SDK prefix",
+    )
+    parser.add_argument(
+        "--output", type=Path, required=True, help="New directory for the exported game"
+    )
+    parser.add_argument(
+        "--run", action="store_true", help="Launch the exported game after building"
+    )
+    args = parser.parse_args()
+
+    project = args.project.resolve()
+    sdk = args.sdk.resolve()
+    output = args.output.absolute()
+    for path in (
+        project / "CMakeLists.txt",
+        project / "Sandbox.yml",
+        sdk / "lib/cmake/MeowEngine/MeowEngineConfig.cmake",
+    ):
+        if not path.is_file():
+            parser.error(f"Missing required file: {path}")
+    if output.exists() or output.is_symlink():
+        parser.error(f"Choose a new output directory: {output}")
+    output.parent.mkdir(parents=True, exist_ok=True)
+
+    build = project / ".cache" / "export-macos-x86_64"
+    build.mkdir(parents=True, exist_ok=True)
+    with (build / "export.lock").open("a") as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX)
+        subprocess.run(
+            [
+                "cmake",
+                "-S",
+                str(project),
+                "-B",
+                str(build),
+                "-G",
+                "Ninja",
+                "-DCMAKE_BUILD_TYPE=Release",
+                "-DCMAKE_OSX_ARCHITECTURES=x86_64",
+                f"-DMeowEngine_DIR={sdk / 'lib/cmake/MeowEngine'}",
+            ],
+            check=True,
+        )
+        subprocess.run(["cmake", "--build", str(build), "--target", "meow_game"], check=True)
+
+        # Publish from a sibling staging directory after the install and asset copy succeed.
+        with tempfile.TemporaryDirectory(prefix=".meow-export-", dir=output.parent) as staging:
+            package = Path(staging) / "package"
+            subprocess.run(
+                [
+                    "cmake",
+                    "--install",
+                    str(build),
+                    "--component",
+                    "MeowGame",
+                    "--prefix",
+                    str(package),
+                ],
+                check=True,
+            )
+            if not (package / "meow_game").is_file():
+                raise RuntimeError("Project install did not produce the meow_game executable")
+            shutil.copy2(project / "Sandbox.yml", package / "Sandbox.yml")
+            assets = project / "assets"
+            if assets.is_dir():
+                # Rebuild the path map from packaged files at runtime.
+                shutil.copytree(
+                    assets,
+                    package / "assets",
+                    ignore=shutil.ignore_patterns(".DS_Store", "Registry.meowreg"),
+                )
+            shaders = project / "shaders" / "compiled"
+            if shaders.is_dir():
+                shutil.copytree(
+                    shaders,
+                    package / "shaders" / "compiled",
+                    ignore=shutil.ignore_patterns(".DS_Store"),
+                )
+            if output.exists() or output.is_symlink():
+                raise FileExistsError(output)
+            package.rename(output)
+
+    print(output, flush=True)
+    if args.run:
+        subprocess.run([str(output / "meow_game")], cwd=output, check=True)
+
+
+if __name__ == "__main__":
+    try:
+        main()
+    except (OSError, RuntimeError, subprocess.CalledProcessError) as error:
+        raise SystemExit(f"meow-export: {error}")

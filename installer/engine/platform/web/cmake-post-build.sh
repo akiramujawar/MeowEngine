@@ -6,17 +6,16 @@ echo "-- Engine Path"
 echo "${ENGINE_PATH}"
 
 echo "-- Sandbox Path (test this for ide and external)"
-SANDBOX_PATH=$(pwd)
-echo "${SANDBOX_PATH}"
+sandbox_path=$(pwd)
+echo "${sandbox_path}"
 
 # Copy our 'template.html' into the output folder as 'index.html'.
-cp "${ENGINE_PATH}/installer/engine/platform/web/template.html" "${SANDBOX_PATH}/builds/web/index.html"
-cp "${ENGINE_PATH}/installer/engine/platform/web/StartLocalWebServer.sh" "${SANDBOX_PATH}/builds/StartLocalWebServer.sh"
-cp "${ENGINE_PATH}/installer/engine/platform/web/icon.png" "${SANDBOX_PATH}/builds/web/icon.png"
+cp "${ENGINE_PATH}/installer/engine/platform/web/template.html" "${sandbox_path}/builds/web/index.html"
+cp "${ENGINE_PATH}/installer/engine/platform/web/StartLocalWebServer.sh" "${sandbox_path}/builds/StartLocalWebServer.sh"
+cp "${ENGINE_PATH}/installer/engine/platform/web/icon.png" "${sandbox_path}/builds/web/icon.png"
 # Navigate into the output folder then start a simple server and open it.
 #pushd builds/web
 #  http-server
-
 
 #python3  -m http.server 1233 & open http://localhost:1233
 

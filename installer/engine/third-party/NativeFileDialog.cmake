@@ -1,11 +1,11 @@
-#include_directories(${THIRD_PARTY_DIR}/nativefiledialog/src/include)
+#include_directories(${third_party_dir}/nativefiledialog/src/include)
 
 #add_library(TinyObjectLoader INTERFACE)
 #
 #target_include_directories(
 #    TinyObjectLoader
 #    INTERFACE
-#    ${THIRD_PARTY_DIR}/tiny-obj-loader
+#    ${third_party_dir}/tiny-obj-loader
 #)
 #
 #target_link_libraries(
@@ -14,13 +14,6 @@
 #    TinyObjectLoader
 #)
 
-add_subdirectory(
-    ${THIRD_PARTY_DIR}/nativefiledialog
-    ${CMAKE_BINARY_DIR}/nativefiledialog-build
-)
+add_subdirectory(${third_party_dir}/nativefiledialog ${CMAKE_BINARY_DIR}/nativefiledialog-build)
 
-target_link_libraries(
-    MeowEngine
-    PRIVATE
-    nfd
-)
+target_link_libraries(MeowEngine PRIVATE nfd)

@@ -1,7 +1,8 @@
 #!/bin/bash
 
 # Include the shared scripts and utility methods that are common to all platforms.
-. installer/engine/platform/shared-scripts.sh
+# shellcheck source=../shared-scripts.sh
+. "$(dirname "${BASH_SOURCE[0]}")/../shared-scripts.sh"
 
 echo "------ correct -------------"
 

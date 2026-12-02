@@ -1,13 +1,12 @@
-
 if(EMSCRIPTEN)
     include(Emscripten.cmake)
-endif ()
+endif()
 
 include(OpenGL.cmake)
 
 if(NOT EMSCRIPTEN)
     include(OpenCL.cmake)
-endif ()
+endif()
 
 include(SDL.cmake)
 include(GLM.cmake)
@@ -17,12 +16,12 @@ include(ConcurrentQueue.cmake)
 include(Entt.cmake)
 include(PhysX.cmake)
 include(ImGui.cmake)
-include (YamlCpp.cmake)
+include(YamlCpp.cmake)
 
 if(NOT EMSCRIPTEN)
     include(Tracy.cmake)
-endif ()
+endif()
 
 if(NOT EMSCRIPTEN)
     include(NativeFileDialog.cmake)
-endif ()
+endif()

@@ -1,0 +1,17 @@
+{
+  "format": {
+    "tab_size": 4,
+    "line_width": 120,
+    "command_case": "lower",
+    "dangle_parens": true
+  },
+  "markup": {
+    "enable_markup": false
+  },
+  "lint": {
+    "function_pattern": "[a-z][a-z0-9_]*",
+    "local_var_pattern": "[a-z][a-z0-9_]*",
+    "public_var_pattern": "[a-z][a-z0-9_]*|CMAKE_[A-Z0-9_]+|PROJECT_PATH|MeowEngine_SDK_ROOT|MEOW_[A-Z0-9_]+",
+    "argument_var_pattern": "_?[a-z][a-z0-9_]*"
+  }
+}

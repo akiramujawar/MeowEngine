@@ -1,0 +1,62 @@
+if(TARGET MeowEngine::Engine)
+    return()
+endif()
+
+get_filename_component(_meow_prefix "${CMAKE_CURRENT_LIST_DIR}/../../.." ABSOLUTE)
+set(MeowEngine_SDK_ROOT "${_meow_prefix}")
+set(MEOW_RUNTIME_DATA "${_meow_prefix}/bin/engine")
+set(MEOW_RUNTIME_FRAMEWORKS "${MEOW_RUNTIME_DATA}/dependencies/Frameworks")
+
+if("@MEOW_SDK_PLATFORM@" STREQUAL "web")
+    if(NOT EMSCRIPTEN)
+        message(FATAL_ERROR "This MeowEngine SDK requires the Emscripten toolchain")
+    endif()
+else()
+    if(NOT APPLE OR EMSCRIPTEN)
+        message(FATAL_ERROR "This MeowEngine SDK requires a native macOS build")
+    endif()
+    if(NOT CMAKE_OSX_ARCHITECTURES)
+        message(FATAL_ERROR "Configure this client with -DCMAKE_OSX_ARCHITECTURES=x86_64")
+    endif()
+    if(NOT CMAKE_OSX_ARCHITECTURES STREQUAL "x86_64")
+        message(FATAL_ERROR "This MeowEngine SDK contains x86_64 libraries")
+    endif()
+endif()
+
+add_library(MeowEngine::Engine STATIC IMPORTED)
+set(_meow_archives "@MEOW_SDK_ARCHIVES@")
+list(POP_FRONT _meow_archives _meow_library)
+set_target_properties(
+    MeowEngine::Engine
+    PROPERTIES IMPORTED_LOCATION "${_meow_prefix}/lib/${_meow_library}"
+               INTERFACE_INCLUDE_DIRECTORIES "${_meow_prefix}/include"
+               INTERFACE_COMPILE_FEATURES cxx_std_17
+               MEOW_RUNTIME_DATA "${MEOW_RUNTIME_DATA}"
+               MEOW_RUNTIME_SHADERS "${MEOW_RUNTIME_DATA}/shaders"
+               MEOW_RUNTIME_FRAMEWORKS "${MEOW_RUNTIME_FRAMEWORKS}"
+               MEOW_EDITOR_CONFIG "${MEOW_RUNTIME_DATA}/Editor.yml"
+)
+foreach(_meow_archive IN LISTS _meow_archives)
+    target_link_libraries(MeowEngine::Engine INTERFACE "${_meow_prefix}/lib/${_meow_archive}")
+endforeach()
+
+if(EMSCRIPTEN)
+    target_link_options(
+        MeowEngine::Engine INTERFACE -sUSE_WEBGL2=1 -sUSE_SDL=2 -sUSE_SDL_IMAGE=2 "-sSDL2_IMAGE_FORMATS=['png','jpg']"
+    )
+else()
+    target_link_options(MeowEngine::Engine INTERFACE "-F${MEOW_RUNTIME_FRAMEWORKS}")
+    target_link_libraries(
+        MeowEngine::Engine
+        INTERFACE "-framework SDL2"
+                  "-framework SDL2_image"
+                  "-framework OpenGL"
+                  "-framework OpenCL"
+                  "-framework AppKit"
+                  "-framework Foundation"
+                  "-framework UniformTypeIdentifiers"
+                  "-framework Cocoa"
+    )
+endif()
+
+include("${CMAKE_CURRENT_LIST_DIR}/StageRuntime.cmake")

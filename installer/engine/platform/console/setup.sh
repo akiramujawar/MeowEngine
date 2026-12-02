@@ -1,7 +1,8 @@
 #!/bin/bash
 
 # Include the shared script from parent
-. installer/engine/platform/shared-scripts.sh
+# shellcheck source=../shared-scripts.sh
+. "$(dirname "${BASH_SOURCE[0]}")/../shared-scripts.sh"
 
 # Ask homebrew to install dependencies
 fetch_brew_dependency "wget"
@@ -27,5 +28,3 @@ fetch_third_party_lib_physx
 
 fetch_framework_sdl2
 fetch_framework_sdl2_image
-
-

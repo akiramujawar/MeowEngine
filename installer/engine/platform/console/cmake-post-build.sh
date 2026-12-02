@@ -1,80 +1,26 @@
 #!/bin/bash
-#../../../
+set -e
 
-echo "-- Engine Path"
-echo "${ENGINE_PATH}"
+engine_path="${ENGINE_PATH:?ENGINE_PATH must point to the MeowEngine checkout}"
+sandbox_path="$(pwd -P)"
+output_path="$sandbox_path/builds/console"
 
-echo "-- Sandbox Path (test this for ide and external)"
-SANDBOX_PATH=$(pwd)
-echo "${SANDBOX_PATH}"
-
-echo "-- Linking files"
-pushd builds/console || exit
-
-  if [ ! -d 'engine' ]; then
-    mkdir "engine"
-  fi
-
-  pushd engine || exit
-    if [ ! -d 'dependencies' ]; then
-      mkdir dependencies
+link_output() {
+    local source_path="$1"
+    local link_path="$2"
+    if [[ -L "$link_path" ]]; then
+        if [[ "$(readlink "$link_path")" != "$source_path" ]]; then
+            ln -sfn "$source_path" "$link_path"
+        fi
+    elif [[ ! -e "$link_path" ]]; then
+        ln -s "$source_path" "$link_path"
     fi
+}
 
-    if [ ! -d 'dependencies/Framework' ]; then
-      pushd dependencies  || exit
-        echo "Linking libraries"
-        # shellcheck disable=SC2226
-        ln -s "${ENGINE_PATH}/libs/Frameworks"
-      popd || exit
-    fi
-
-    if [ !  -d 'dependencies/profiler' ]; then
-      pushd dependencies || exit
-        echo "Linking Tracy Server Profiler"
-        # shellcheck disable=SC2226
-        ln -s "${ENGINE_PATH}/libs/third-party/tracy/profiler"
-      popd || exit
-    fi
-
-    if [ !  -d 'assets' ]; then
-        echo "Linking Engine Data"
-        # shellcheck disable=SC2226
-        ln -s "${ENGINE_PATH}/engine/assets"
-    fi
-
-    if [ ! -d 'shaders' ]; then
-        echo "Linking Shaders"
-        # shellcheck disable=SC2226
-        ln -s "${ENGINE_PATH}/engine/shaders/compiled" "shaders"
-    fi
-
-  popd || exit
-
-  if [ ! -d 'assets' ]; then
-      echo "Linking Example Project"
-      # shellcheck disable=SC2226
-      ln -s "${SANDBOX_PATH}"/assets
-  fi
-
-  if [ ! -d 'shaders' ]; then
-      echo "Linking Example Project"
-      # shellcheck disable=SC2226
-      ln -s "${SANDBOX_PATH}/shaders/compiled" "shaders"
-  fi
-
-popd || exit
-
-echo "- Adding Frameworks @rpath to binary ..."
-## TODO: Some error on this file
-
-#BINARY_PATH=$2
-
-#echo "test"
-#echo $BINARY_PATH
-#if ! otool -l "$BINARY_PATH" | grep -q "@loader_path/dependencies/Frameworks"; then
-#    install_name_tool -add_rpath @loader_path/dependencies/Frameworks "$BINARY_PATH"/MeowEngineTest2
-#fi
-
-
-
-#install_name_tool -add_rpath @loader_path/dependencies/Frameworks ../../../builds/console/MeowEngineTest2
+mkdir -p "$output_path/engine/dependencies"
+link_output "$engine_path/libs/Frameworks" "$output_path/engine/dependencies/Frameworks"
+link_output "$engine_path/libs/third-party/tracy/profiler" "$output_path/engine/dependencies/profiler"
+link_output "$engine_path/engine/assets" "$output_path/engine/assets"
+link_output "$engine_path/engine/shaders/compiled" "$output_path/engine/shaders"
+link_output "$sandbox_path/assets" "$output_path/assets"
+link_output "$sandbox_path/shaders/compiled" "$output_path/shaders"

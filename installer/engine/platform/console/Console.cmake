@@ -1,38 +1,17 @@
-message(STATUS "Configuring console build")
-
-# -----
-target_compile_definitions(MeowEngine PUBLIC __ENABLE_TRACY__)
-#target_compile_definitions(MeowEngine PUBLIC __MULTI_THREAD__)
-target_compile_definitions(MeowEngine PUBLIC __SINGLE_THREAD__)
-
-# ----- Platform specific for apple (will come on this while working on web & windows) - painful stuff ehhhh
 if(APPLE)
-    target_link_libraries(
-        MeowStandalone
-        PRIVATE
-        "-framework AppKit"
-        "-framework Foundation"
-        "-framework UniformTypeIdentifiers"
-        "-framework Cocoa"
-    )
-
-    # give the RPath for linking our custom dependencies/Frameworks
     set_target_properties(
-        MeowStandalone
-        PROPERTIES
-        BUILD_RPATH "@loader_path/engine/dependencies/Frameworks"
+        MeowStandalone PROPERTIES BUILD_RPATH "@loader_path/engine/dependencies/Frameworks"
+                                  INSTALL_RPATH "@loader_path/engine/dependencies/Frameworks"
     )
-
 endif()
 
-message(STATUS "Running external command")
-
-# ----- Run external commands after building the MeowEngine
-add_custom_command(
-    TARGET MeowStandalone
-    POST_BUILD
-    WORKING_DIRECTORY ${PROJECT_PATH}
-    COMMAND ENGINE_PATH=${CMAKE_SOURCE_DIR}
-            ${INSTALLER_DIR}/./cmake-post-build.sh
-            -p console
+add_custom_target(
+    MeowConsoleStage
+    COMMENT "Stage the native editor runtime"
+    WORKING_DIRECTORY "${PROJECT_PATH}"
+    COMMAND ${CMAKE_COMMAND} -E env "ENGINE_PATH=${PROJECT_SOURCE_DIR}" "${installer_dir}/cmake-post-build.sh"
+    COMMAND ${CMAKE_COMMAND} -E copy_if_different "${PROJECT_SOURCE_DIR}/engine/examples/Editor.yml"
+            "${PROJECT_PATH}/builds/console/engine/Editor.yml"
+    VERBATIM
 )
+add_dependencies(MeowStandalone MeowConsoleStage)

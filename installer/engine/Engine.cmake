@@ -1,11 +1,11 @@
 cmake_minimum_required(VERSION 4.1)
 
 # ----- Set Paths
-set(LIBRARY_DIR ${PROJECT_SOURCE_DIR}/libs)
-set(SETTINGS_DIR ${PROJECT_SOURCE_DIR}/engine/settings)
-set(INCLUDE_DIR ${PROJECT_SOURCE_DIR}/engine/include)
-set(TOOLS_DIR ${PROJECT_SOURCE_DIR}/engine/tools)
-set(TESTS_DIR ${PROJECT_SOURCE_DIR}/engine/tests)
+set(library_dir ${PROJECT_SOURCE_DIR}/libs)
+set(settings_dir ${PROJECT_SOURCE_DIR}/engine/settings)
+set(include_dir ${PROJECT_SOURCE_DIR}/engine/include)
+set(tools_dir ${PROJECT_SOURCE_DIR}/engine/tools)
+set(tests_dir ${PROJECT_SOURCE_DIR}/engine/tests)
 
 ## move this to Sandbox later
 #if(NOT PROJECT_PATH)
@@ -18,83 +18,45 @@ set(TESTS_DIR ${PROJECT_SOURCE_DIR}/engine/tests)
 #set(CMAKE_INSTALL_RPATH "@loader_path/dependencies/Frameworks")
 
 message("directory-----------------------------------")
-message(${INSTALLER_DIR})
+message(${installer_dir})
 
 # ----- Sources
-file(GLOB_RECURSE CPP_SOURCES CONFIGURE_DEPENDS
-    ${MAIN_SOURCE_DIR}/*.cpp
-)
+file(GLOB_RECURSE cpp_sources CONFIGURE_DEPENDS ${main_source_dir}/*.cpp)
 
-set(M_SOURCES)
+set(m_sources)
 if(APPLE AND NOT EMSCRIPTEN)
-    file(GLOB_RECURSE M_SOURCES CONFIGURE_DEPENDS
-        ${MAIN_SOURCE_DIR}/platform/backends/mac/*.m
-    )
-endif ()
+    file(GLOB_RECURSE m_sources CONFIGURE_DEPENDS ${main_source_dir}/platform/backends/mac/*.m)
+endif()
 
-file(GLOB_RECURSE SETTINGS_SOURCES CONFIGURE_DEPENDS
-    ${SETTINGS_DIR}/*.cpp
-)
+file(GLOB_RECURSE settings_sources CONFIGURE_DEPENDS ${settings_dir}/*.cpp)
 
-file(GLOB_RECURSE INCLUDE_SOURCES CONFIGURE_DEPENDS
-    ${INCLUDE_DIR}/*.cpp
-)
+file(GLOB_RECURSE include_sources CONFIGURE_DEPENDS ${include_dir}/*.cpp)
 
-file(GLOB_RECURSE TOOLS_SOURCES CONFIGURE_DEPENDS
-    ${TOOLS_DIR}/*.cpp
-)
-
-file(GLOB_RECURSE TESTS_SOURCES CONFIGURE_DEPENDS
-    ${TESTS_DIR}/*.cpp
-)
+file(GLOB_RECURSE tools_sources CONFIGURE_DEPENDS ${tools_dir}/*.cpp)
 
 # ----- Recursive include directories
-set(ALL_INCLUDE_DIRS)
+set(all_include_dirs)
 
-foreach(ROOT_DIR
-    ${MAIN_SOURCE_DIR}
-    ${SETTINGS_DIR}
-    ${INCLUDE_DIR}
-    ${TOOLS_DIR}
-    ${TESTS_DIR}
-)
-    list(APPEND ALL_INCLUDE_DIRS ${ROOT_DIR})
+foreach(root_dir ${main_source_dir} ${settings_dir} ${include_dir} ${tools_dir} ${tests_dir})
+    list(APPEND all_include_dirs ${root_dir})
 
-    file(GLOB_RECURSE ROOT_ENTRIES CONFIGURE_DEPENDS
-        "${ROOT_DIR}/*"
-    )
+    file(GLOB_RECURSE root_entries CONFIGURE_DEPENDS "${root_dir}/*")
 
-    foreach(ENTRY ${ROOT_ENTRIES})
-        get_filename_component(DIR "${ENTRY}" DIRECTORY)
+    foreach(entry ${root_entries})
+        get_filename_component(dir "${entry}" DIRECTORY)
 
-        if(IS_DIRECTORY "${DIR}")
-            list(APPEND ALL_INCLUDE_DIRS "${DIR}")
+        if(IS_DIRECTORY "${dir}")
+            list(APPEND all_include_dirs "${dir}")
         endif()
     endforeach()
 endforeach()
 
-list(REMOVE_DUPLICATES ALL_INCLUDE_DIRS)
+list(REMOVE_DUPLICATES all_include_dirs)
 
 # ----- Add our main engine executable & link it
-add_library(
-    MeowEngine STATIC
+add_library(MeowEngine STATIC ${cpp_sources} ${settings_sources} ${include_sources} ${tools_sources} ${m_sources})
 
-    ${CPP_SOURCES}
-    ${SETTINGS_SOURCES}
-    ${INCLUDE_SOURCES}
-    ${TOOLS_SOURCES}
-    ${TESTS_SOURCES}
-
-    ${M_SOURCES}
-)
-
-target_include_directories(
-    MeowEngine
-    PUBLIC
-    ${ALL_INCLUDE_DIRS}
-)
+target_include_directories(MeowEngine PUBLIC ${all_include_dirs})
 
 # ----- Run third-party cmake to link all the libraries
-add_subdirectory(
-    ${PROJECT_SOURCE_DIR}/installer/engine/third-party
-)
+add_subdirectory("${PROJECT_SOURCE_DIR}/installer/engine/third-party" "${CMAKE_CURRENT_BINARY_DIR}/third-party")
